@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+
+# Build output
+.build/
+build/
+dist/
+DerivedData/
+
+# Xcode user data
+xcuserdata/
+*.xcuserstate
+
+# Local agent settings
+.claude/settings.local.json
+
+# Package.resolved files are committed on purpose.
