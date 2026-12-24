@@ -15,10 +15,10 @@ Status values: `Todo`, `In progress`, `Ready for review`, `Done`, `Blocked: <rea
 Tasks in the same wave own different files, but unfinished code in one task can still break another's build. For parallel work, the owner creates one worktree per task after the previous wave is merged:
 
 ```sh
-git worktree add ../network-tracker-T02 -b task/T02-collector main
+git worktree add ../network-tracker-T02 -b task/T02-collector master
 ```
 
-Start each agent inside its own worktree. After merging, remove it with `git worktree remove ../network-tracker-T02`. Without worktrees, run the tasks one at a time. The example assumes the main branch is called `main`.
+Start each agent inside its own worktree. After merging, remove it with `git worktree remove ../network-tracker-T02`. Without worktrees, run the tasks one at a time. The main branch is called `master`.
 
 ### Overview
 
@@ -52,7 +52,7 @@ In addition to its own checks, every task that changes code must pass the unit t
 
 ### T00 Environment
 
-- **Status:** Todo
+- **Status:** Ready for review
 - **Depends on:** none
 - **Owns:** no files
 
@@ -73,7 +73,7 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 
 ### T01 Scaffold and contracts
 
-- **Status:** Todo
+- **Status:** Ready for review
 - **Depends on:** T00
 - **Owns:** every file in the initial project structure. Ownership then passes to the tasks below.
 
@@ -296,7 +296,7 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 **Steps**
 
 1. Look up which macOS runners GitHub currently offers and which Xcode versions they include. The project needs Swift 6.2 or later and a macOS 26 or later SDK. If no runner fits, set the task to `Blocked` for the CI part and finish the script.
-2. The workflow runs on pull requests and on pushes to `main`. It selects an explicit Xcode version, then runs the format check, unit tests and app build. It has read-only permissions, uses no secrets, and cancels outdated runs. It does not run live tests.
+2. The workflow runs on pull requests and on pushes to `master`. It selects an explicit Xcode version, then runs the format check, unit tests and app build. It has read-only permissions, uses no secrets, and cancels outdated runs. It does not run live tests.
 3. `scripts/package.sh` makes a Release build, checks the ad-hoc signature with `codesign --verify --deep --strict`, and creates `dist/NetworkTracker-<version>.zip` with `ditto`, plus a SHA-256 file. The version comes from the built app.
 4. Build for Apple silicon and Intel. If one fails, report it.
 5. The script stops at the first error and never uploads anything.
