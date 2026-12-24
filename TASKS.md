@@ -105,7 +105,7 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 
 ### T02 Collector
 
-- **Status:** Todo
+- **Status:** Ready for review
 - **Depends on:** T01
 - **Owns:** `Kit/Sources/TrackerCollector/Nettop/`, `Kit/Tests/TrackerCollectorTests/Nettop/`
 - **Do not touch:** `Identity/`, contracts, `Package.swift`
