@@ -22,12 +22,17 @@ public final class FakeCollector: UsageCollecting {
 
   public func events() -> AsyncStream<CollectorEvent> {
     let (stream, continuation) = AsyncStream<CollectorEvent>.makeStream()
-    continuation.onTermination = { [weak self] reason in
-      guard case .cancelled = reason else { return }
-      self?.state.withLock { $0.cancellationCount += 1 }
-    }
     state.withLock { state in
       state.startCount += 1
+      let id = state.startCount
+      continuation.onTermination = { [weak self] reason in
+        guard case .cancelled = reason else { return }
+        self?.state.withLock { state in
+          state.cancellationCount += 1
+          // A late cancellation must not disconnect a newer consumer.
+          if state.startCount == id { state.continuation = nil }
+        }
+      }
       state.continuation = continuation
       for event in state.waiting { continuation.yield(event) }
       state.waiting = []

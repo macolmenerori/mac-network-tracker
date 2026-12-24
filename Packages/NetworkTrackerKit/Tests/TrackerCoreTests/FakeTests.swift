@@ -39,6 +39,40 @@ struct FakeTests {
     #expect(collector.cancellationCount == 1)
   }
 
+  @Test func collectorKeepsEventsSentAfterACancellation() async {
+    let collector = FakeCollector()
+    let cancelled = collector.events()
+    let consumer = Task { for await _ in cancelled {} }
+    consumer.cancel()
+    await consumer.value
+
+    collector.send(.interrupted(message: "between"))
+    let events = collector.events()
+    // Ends the stream, so that a lost event fails the test instead of blocking it.
+    collector.finish()
+
+    var received: [CollectorEvent] = []
+    for await event in events { received.append(event) }
+    #expect(received == [.interrupted(message: "between")])
+  }
+
+  @Test func lateCancellationKeepsTheNewerConsumer() async {
+    let collector = FakeCollector()
+    let older = collector.events()
+    let newer = collector.events()
+    let consumer = Task { for await _ in older {} }
+    consumer.cancel()
+    await consumer.value
+    #expect(collector.cancellationCount == 1)
+
+    collector.send(.interrupted(message: "after"))
+    collector.finish()
+
+    var received: [CollectorEvent] = []
+    for await event in newer { received.append(event) }
+    #expect(received == [.interrupted(message: "after")])
+  }
+
   @Test func identifierPrefersTheExactProcess() async {
     let identifier = FakeIdentifier(["curl": curl])
     var other = curl
