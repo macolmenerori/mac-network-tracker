@@ -437,6 +437,24 @@ public enum SpeedUnit: String, Sendable, CaseIterable {
 public enum AppTheme: String, Sendable, CaseIterable {
   case automatic, light, dark
 }
+
+// MARK: - Login item
+
+public enum LoginItemStatus: Sendable, Hashable {
+  case enabled
+  case disabled
+  /// Registered, but the user must allow it in System Settings.
+  case requiresApproval
+  case unavailable
+}
+
+@MainActor
+public protocol LoginItemManaging: AnyObject {
+  /// Always read from the system, never from saved preferences.
+  var status: LoginItemStatus { get }
+  func setEnabled(_ enabled: Bool) throws
+  func openSystemSettings()
+}
 ```
 
 The second block goes in `TrackerUI/Contracts/`, except `AppSettings`, which goes in `TrackerUI/Settings/AppSettings.swift`. These files also import `TrackerCore`.
@@ -453,22 +471,6 @@ public enum AppPage: Sendable, Hashable {
 public final class AppNavigation {
   public var page: AppPage = .main
   public init() {}
-}
-
-public enum LoginItemStatus: Sendable, Hashable {
-  case enabled
-  case disabled
-  /// Registered, but the user must allow it in System Settings.
-  case requiresApproval
-  case unavailable
-}
-
-@MainActor
-public protocol LoginItemManaging: AnyObject {
-  /// Always read from the system, never from saved preferences.
-  var status: LoginItemStatus { get }
-  func setEnabled(_ enabled: Bool) throws
-  func openSystemSettings()
 }
 
 /// T01 writes this without persistence. T06 adds UserDefaults.
