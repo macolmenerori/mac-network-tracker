@@ -22,23 +22,23 @@ Start each agent inside its own worktree. After merging, remove it with `git wor
 
 ### Overview
 
-| Wave | Task | Depends on |
-|---|---|---|
-| 0 | T00 Environment | none |
-| 0 | T01 Scaffold and contracts | T00 |
-| 1 | T02 Collector | T01 |
-| 1 | T03 App identity and icons | T01 |
-| 1 | T04 Storage | T01 |
-| 1 | T05 Tracking engine | T01 |
-| 1 | T06 Units and saved settings | T01 |
-| 1 | T07 App shell | T01 |
-| 1 | T08 CI and packaging | T01 |
-| 2 | T09 Main page | T03, T06, T07 |
-| 2 | T10 Settings page | T06, T07 |
-| 2 | T11 Export | T04 |
-| 3 | T12 Integration | T02 to T11 |
-| 3 | T13 README and app icon | T08 |
-| 4 | T14 Acceptance test | T12, T13 |
+| Wave | Task                         | Depends on    |
+| ---- | ---------------------------- | ------------- |
+| 0    | T00 Environment              | none          |
+| 0    | T01 Scaffold and contracts   | T00           |
+| 1    | T02 Collector                | T01           |
+| 1    | T03 App identity and icons   | T01           |
+| 1    | T04 Storage                  | T01           |
+| 1    | T05 Tracking engine          | T01           |
+| 1    | T06 Units and saved settings | T01           |
+| 1    | T07 App shell                | T01           |
+| 1    | T08 CI and packaging         | T01           |
+| 2    | T09 Main page                | T03, T06, T07 |
+| 2    | T10 Settings page            | T06, T07      |
+| 2    | T11 Export                   | T04           |
+| 3    | T12 Integration              | T02 to T11    |
+| 3    | T13 README and app icon      | T08           |
+| 4    | T14 Acceptance test          | T12, T13      |
 
 T02 carries the most technical risk. If you run wave 1 one task at a time, do T02 first.
 
@@ -52,7 +52,7 @@ In addition to its own checks, every task that changes code must pass the unit t
 
 ### T00 Environment
 
-- **Status:** Ready for review
+- **Status:** Done
 - **Depends on:** none
 - **Owns:** no files
 
@@ -73,7 +73,7 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 
 ### T01 Scaffold and contracts
 
-- **Status:** Ready for review
+- **Status:** Done
 - **Depends on:** T00
 - **Owns:** every file in the initial project structure. Ownership then passes to the tasks below.
 
@@ -105,7 +105,7 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 
 ### T02 Collector
 
-- **Status:** Ready for review
+- **Status:** Done
 - **Depends on:** T01
 - **Owns:** `Kit/Sources/TrackerCollector/Nettop/`, `Kit/Tests/TrackerCollectorTests/Nettop/`
 - **Do not touch:** `Identity/`, contracts, `Package.swift`
@@ -139,7 +139,7 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 
 ### T03 App identity and icons
 
-- **Status:** Todo
+- **Status:** Ready for review
 - **Depends on:** T01
 - **Owns:** `Kit/Sources/TrackerCollector/Identity/`, `Kit/Tests/TrackerCollectorTests/Identity/`, `Kit/Sources/TrackerUI/Support/AppIconProvider.swift`, `Kit/Tests/TrackerUITests/AppIconProviderTests.swift`
 - **Do not touch:** `Nettop/`, contracts
@@ -442,22 +442,22 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 
 **Steps:** use a Release build from `scripts/package.sh`. Ask the owner before installing it in `/Applications`. Record the method, date, macOS version and result of each check in `docs/acceptance.md`, without listing the owner's personal apps.
 
-| Check | Expected |
-|---|---|
-| 100 MB download with `curl` | Within 5%, under `curl` |
-| 20 MB upload | Within 5%, counted as upload |
-| Download in a browser | Listed under the browser, not a helper |
-| Ten very short downloads | Total within 10% |
-| CPU with the window closed, app plus `nettop`, 10 minutes | Under 1% on average |
-| CPU with the window open and live speed on | Under 5% on average |
-| Memory after 8 hours | No steady growth |
-| `kill -9` of the app | No `nettop` left after 5 s, and at most about 60 s of usage lost |
-| Sleep and wake | Collection continues, no false spike |
-| Wi-Fi off and on, and a VPN if available | Collection continues; note whether VPN traffic is counted twice |
-| Midnight | List resets, yesterday remains in the export |
-| Restart of the Mac | Starts at login without opening the window |
-| CSV and JSON export | Both equal the database totals |
-| Both icon clicks, all settings, light and dark mode | Work as described in `AGENTS.md` section 2 |
+| Check                                                     | Expected                                                         |
+| --------------------------------------------------------- | ---------------------------------------------------------------- |
+| 100 MB download with `curl`                               | Within 5%, under `curl`                                          |
+| 20 MB upload                                              | Within 5%, counted as upload                                     |
+| Download in a browser                                     | Listed under the browser, not a helper                           |
+| Ten very short downloads                                  | Total within 10%                                                 |
+| CPU with the window closed, app plus `nettop`, 10 minutes | Under 1% on average                                              |
+| CPU with the window open and live speed on                | Under 5% on average                                              |
+| Memory after 8 hours                                      | No steady growth                                                 |
+| `kill -9` of the app                                      | No `nettop` left after 5 s, and at most about 60 s of usage lost |
+| Sleep and wake                                            | Collection continues, no false spike                             |
+| Wi-Fi off and on, and a VPN if available                  | Collection continues; note whether VPN traffic is counted twice  |
+| Midnight                                                  | List resets, yesterday remains in the export                     |
+| Restart of the Mac                                        | Starts at login without opening the window                       |
+| CSV and JSON export                                       | Both equal the database totals                                   |
+| Both icon clicks, all settings, light and dark mode       | Work as described in `AGENTS.md` section 2                       |
 
 Run the long checks alongside the others where they do not affect each other. The owner performs the sleep, restart and midnight checks, or confirms them the next day.
 
