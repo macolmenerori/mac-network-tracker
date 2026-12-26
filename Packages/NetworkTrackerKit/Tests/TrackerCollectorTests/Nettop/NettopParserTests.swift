@@ -110,14 +110,43 @@ struct NettopParserTests {
     #expect(parser.finishAfterSilence() == nil)
   }
 
-  @Test func rowsAfterAFinishedBatchAreDropped() {
+  /// The late row may be the last one of a process that has exited.
+  @Test func aLateRowIsAddedOnceToTheNextBatch() {
+    var parser = NettopParser()
+    _ = parser.consume(Array((header + header + "t,a.1,1,1,\n").utf8), at: start)
+    #expect(parser.finishAfterSilence()?.samples.map(\.name) == ["a"])
+
+    let text = "t,curl.2,9,8,\n" + header + "t,a.1,2,2,\n" + header + "t,a.1,3,3,\n" + header
+    let batches = parser.consume(Array(text.utf8), at: start + 1)
+    #expect(batches.map { $0.samples.map(\.name) } == [["a", "curl"], ["a"]])
+    #expect(batches.first?.samples.last?.counters == ByteCount(received: 9, sent: 8))
+  }
+
+  @Test func aLateRowIsAddedToABatchFinishedBySilence() {
+    var parser = NettopParser()
+    _ = parser.consume(Array((header + header).utf8), at: start)
+    #expect(parser.finishAfterSilence()?.samples == [])
+    _ = parser.consume(Array(("t,curl.2,9,8,\n" + header + "t,a.1,2,2,\n").utf8), at: start + 1)
+    #expect(parser.finishAfterSilence()?.samples.map(\.name) == ["a", "curl"])
+  }
+
+  @Test func malformedLateRowsAreCountedAsSkipped() {
+    var parser = NettopParser()
+    _ = parser.consume(Array((header + header).utf8), at: start)
+    #expect(parser.finishAfterSilence() != nil)
+    let batches = parser.consume(Array(("t,curl.2,x,8,\n" + header + header).utf8), at: start)
+    #expect(batches.map(\.samples) == [[]])
+    #expect(parser.skippedRowCount == 1)
+  }
+
+  @Test func aNewerRowReplacesALateRow() {
     var parser = NettopParser()
     _ = parser.consume(Array((header + header + "t,a.1,1,1,\nt,b.").utf8), at: start)
     #expect(parser.finishAfterSilence()?.samples.map(\.name) == ["a"])
 
     let late = parser.consume(
       Array(("2,1,1,\n" + header + "t,b.2,5,5,\n" + header).utf8), at: start)
-    #expect(late.map { $0.samples.map(\.name) } == [["b"]])
+    #expect(late.map { $0.samples.map(\.counters.received) } == [[5]])
     #expect(parser.skippedRowCount == 0)
   }
 

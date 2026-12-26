@@ -10,6 +10,8 @@ struct NettopParser {
   /// Bytes after the last line break.
   private var partialLine: [UInt8] = []
   private var openBatch: SampleBatch?
+  /// Samples that arrived after silence had finished their batch.
+  private var lateSamples: [ProcessSample] = []
 
   private(set) var headerCount = 0
   private(set) var skippedRowCount = 0
@@ -24,14 +26,16 @@ struct NettopParser {
       if line.last == "\r" { line.removeLast() }
 
       if line == Self.header {
-        if let openBatch { finished.append(openBatch) }
+        if let batch = closeBatch() { finished.append(batch) }
         openBatch = SampleBatch(date: date, startsSession: headerCount == 0, samples: [])
         headerCount += 1
-      } else if openBatch != nil {
-        // Rows without an open batch arrived late. The counters are cumulative, so the next
-        // sample includes them.
+      } else if headerCount > 0 {
         if let sample = Self.sample(from: line) {
-          openBatch?.samples.append(sample)
+          if openBatch == nil {
+            lateSamples.append(sample)
+          } else {
+            openBatch?.samples.append(sample)
+          }
         } else {
           skippedRowCount += 1
         }
@@ -49,8 +53,20 @@ struct NettopParser {
 
   mutating func finishAfterSilence() -> SampleBatch? {
     guard canFinishAfterSilence else { return nil }
-    defer { openBatch = nil }
-    return openBatch
+    return closeBatch()
+  }
+
+  /// Adds the late samples of processes that are missing from this batch. They may have exited,
+  /// and then no later row has their last bytes. Otherwise the newer row wins.
+  private mutating func closeBatch() -> SampleBatch? {
+    guard var batch = openBatch else { return nil }
+    openBatch = nil
+    for late in lateSamples
+    where !batch.samples.contains(where: { $0.pid == late.pid && $0.name == late.name }) {
+      batch.samples.append(late)
+    }
+    lateSamples = []
+    return batch
   }
 
   /// Reads `time,name.pid,bytes_in,bytes_out,` from the right, because names can contain

@@ -10,7 +10,11 @@ typealias NettopLauncher =
 /// `clock` must pause while the Mac sleeps. Otherwise waking up would look like silence.
 struct NettopSupervisor<C: Clock>: Sendable where C.Duration == Duration {
   static var silenceBeforeFinishing: Duration { .milliseconds(100) }
-  static var headerTimeout: Duration { .seconds(10) }
+  /// A session fails 10 s after its last header, in two steps. If the app itself was stopped,
+  /// the first step is overdue when it resumes, although `nettop` is healthy. The second step
+  /// leaves time to read the output that is already waiting.
+  static var headerLimit: Duration { .seconds(9) }
+  static var headerGracePeriod: Duration { .seconds(1) }
   static var interruptionMessage: String {
     "Network usage is temporarily unavailable. Retrying…"
   }
@@ -47,6 +51,7 @@ struct NettopSupervisor<C: Clock>: Sendable where C.Duration == Duration {
     case output(NettopOutput)
     /// Timers carry a number, because one can fire just before it is cancelled.
     case outputPaused(timer: Int)
+    case headerLate(timer: Int)
     case headerMissing(timer: Int)
   }
 
@@ -84,7 +89,7 @@ struct NettopSupervisor<C: Clock>: Sendable where C.Duration == Duration {
       interrupt(cause: "could not start: \(error)")
       return .zero
     }
-    headerTimer = startTimer(Self.headerTimeout) { .headerMissing(timer: $0) }
+    headerTimer = startTimer(Self.headerLimit) { .headerLate(timer: $0) }
 
     var failure: String?
     // Ends without a failure when the task is cancelled.
@@ -101,7 +106,7 @@ struct NettopSupervisor<C: Clock>: Sendable where C.Duration == Duration {
           lastHeader = clock.now
           firstHeader = firstHeader ?? lastHeader
           headerTimer?.task.cancel()
-          headerTimer = startTimer(Self.headerTimeout) { .headerMissing(timer: $0) }
+          headerTimer = startTimer(Self.headerLimit) { .headerLate(timer: $0) }
         }
         pauseTimer?.task.cancel()
         pauseTimer =
@@ -111,6 +116,10 @@ struct NettopSupervisor<C: Clock>: Sendable where C.Duration == Duration {
       case .outputPaused(let timer):
         guard timer == pauseTimer?.number else { continue }
         if let batch = parser.finishAfterSilence() { onEvent(.batch(batch)) }
+
+      case .headerLate(let timer):
+        guard timer == headerTimer?.number else { continue }
+        headerTimer = startTimer(Self.headerGracePeriod) { .headerMissing(timer: $0) }
 
       case .headerMissing(let timer):
         guard timer == headerTimer?.number else { continue }

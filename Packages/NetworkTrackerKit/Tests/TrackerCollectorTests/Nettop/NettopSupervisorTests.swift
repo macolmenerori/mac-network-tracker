@@ -59,6 +59,8 @@ struct NettopSupervisorTests {
   private let interrupted = CollectorEvent.interrupted(
     message: "Network usage is temporarily unavailable. Retrying…")
   private let clock = ManualClock()
+  /// When the supervisor first notices a missing header. It fails the session 1 s later.
+  private let headerLimit: Duration = .seconds(9)
 
   private func collector(_ nettop: FakeNettop) -> NettopCollector {
     NettopCollector(launch: { try nettop.launch($0) }, clock: clock)
@@ -110,20 +112,59 @@ struct NettopSupervisorTests {
     var events = collector(nettop).events().makeAsyncIterator()
     var sessions = nettop.launched.makeAsyncIterator()
     let session = try #require(await sessions.next())
-    await clock.waitForSleeper(until: .seconds(10))
+    await clock.waitForSleeper(until: headerLimit)
 
-    // A header at 9 s moves the limit to 19 s.
-    clock.advance(by: .seconds(9))
+    // A header at 8 s moves the limit to 18 s.
+    clock.advance(by: .seconds(8))
     session.write(header)
-    await clock.waitForSleeper(until: .seconds(19))
+    await clock.waitForSleeper(until: .seconds(8) + headerLimit)
     clock.advance(by: .seconds(9))
+    await clock.waitForSleeper(until: .seconds(18))
     #expect(session.stopCount == 0)
     // Rows without a header do not count as life.
     session.write("t,a.1,1,1,\n")
     clock.advance(by: .seconds(1))
 
     #expect(await events.next() == interrupted)
-    await clock.waitForSleeper(until: .seconds(20))
+    await clock.waitForSleeper(until: .seconds(19))
+    #expect(session.stopCount == 1)
+  }
+
+  /// Returns a session that received its first header at 1 s. The clock then jumps to 16 s, as
+  /// if the app had been stopped while `nettop` kept running.
+  private func sessionAfterAPause(_ nettop: FakeNettop) async throws -> FakeNettop.Session {
+    var sessions = nettop.launched.makeAsyncIterator()
+    let session = try #require(await sessions.next())
+    await clock.waitForSleeper(until: headerLimit)
+    clock.advance(by: .seconds(1))
+    session.write(header)
+    await clock.waitForSleeper(until: .seconds(1) + headerLimit)
+    clock.advance(by: .seconds(15))
+    await clock.waitForSleeper(until: .seconds(17))
+    #expect(session.stopCount == 0)
+    return session
+  }
+
+  @Test func aPausedAppDoesNotRestartNettop() async throws {
+    let nettop = FakeNettop()
+    var events = collector(nettop).events().makeAsyncIterator()
+    let session = try await sessionAfterAPause(nettop)
+
+    session.write(header)
+    #expect(try #require(batch(await events.next())).startsSession)
+    session.write(header)
+    #expect(try #require(batch(await events.next())).startsSession == false)
+    #expect(session.stopCount == 0)
+  }
+
+  @Test func aStuckNettopIsStillFoundAfterAPause() async throws {
+    let nettop = FakeNettop()
+    var events = collector(nettop).events().makeAsyncIterator()
+    let session = try await sessionAfterAPause(nettop)
+
+    clock.advance(by: .seconds(1))
+    #expect(await events.next() == interrupted)
+    await clock.waitForSleeper(until: .seconds(18))
     #expect(session.stopCount == 1)
   }
 
@@ -155,17 +196,17 @@ struct NettopSupervisorTests {
     var sessions = nettop.launched.makeAsyncIterator()
     let session = try #require(await sessions.next())
     // One second later, so that the limit set by the header differs from the one set at launch.
-    await clock.waitForSleeper(until: elapsed + .seconds(10))
+    await clock.waitForSleeper(until: elapsed + headerLimit)
     clock.advance(by: .seconds(1))
     elapsed += .seconds(1)
     session.write(header)
-    await clock.waitForSleeper(until: elapsed + .seconds(10))
+    await clock.waitForSleeper(until: elapsed + headerLimit)
     for _ in 0..<12 {
       clock.advance(by: .seconds(5))
       elapsed += .seconds(5)
       session.write(header)
       #expect(batch(await events.next()) != nil)
-      await clock.waitForSleeper(until: elapsed + .seconds(10))
+      await clock.waitForSleeper(until: elapsed + headerLimit)
     }
     session.send(.exited(reason: "exit code 0"))
     #expect(batch(await events.next()) != nil)

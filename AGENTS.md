@@ -145,7 +145,7 @@ The engine turns cumulative counters into usage. Download and upload are handled
 4. If a process disappears from the stream, keep its last counters until the session ends. If it returns, rule 3 applies.
 5. A new session clears all remembered counters.
 6. Usage belongs to the local hour and day of the batch's `date`.
-7. Speed is the counted bytes divided by the real time since the previous batch. It is zero for a baseline.
+7. Speed is the counted bytes divided by the real time since the previous batch. It is zero for a baseline. Batches can have equal or almost equal dates. If less than 0.5 s has passed since the last speed calculation, keep the last speeds and carry the counted bytes into the next calculation. If the date went backwards, start the next calculation from this batch.
 
 ### Saving
 

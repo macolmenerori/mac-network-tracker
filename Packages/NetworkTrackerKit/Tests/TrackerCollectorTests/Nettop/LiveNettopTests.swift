@@ -142,6 +142,29 @@ struct LiveNettopTests {
     #expect(try await Self.waitUntilGone(pid, within: .seconds(3)))
   }
 
+  /// The body runs in a separate process, which is stopped for longer than the header limit.
+  @Test func aPausedHostKeepsItsSession() async throws {
+    await #expect(processExitsWith: .success) {
+      let pause = Process()
+      pause.executableURL = URL(filePath: "/bin/sh")
+      pause.arguments = ["-c", "kill -STOP $PPID; sleep 12; kill -CONT $PPID"]
+
+      var batchCount = 0
+      var longestGap: TimeInterval = 0
+      var previous: Date?
+      // Throws if collection is interrupted.
+      for try await batch in LiveCollector().batches() {
+        batchCount += 1
+        #expect(batch.startsSession == (batchCount == 1))
+        if let previous { longestGap = max(longestGap, batch.date.timeIntervalSince(previous)) }
+        previous = batch.date
+        if batchCount == 2 { try pause.run() }
+        if longestGap > 10, !pause.isRunning { break }
+      }
+      #expect(longestGap > 10)
+    }
+  }
+
   /// The body runs in a separate process, which hosts the collector and is killed.
   @Test func nettopEndsWhenItsHostIsKilled() async throws {
     let result = try await #require(
