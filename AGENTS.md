@@ -162,10 +162,15 @@ Look up the executable with `proc_pidpath` as soon as a process appears, because
 |---|---|---|
 | Inside an app bundle | `app:<bundle ID>\|<executable name>` | The app's name |
 | App without a bundle ID | `app:<app path>\|<executable name>` | The app's name |
+| WebKit process working for an app | `app:<that app's bundle ID>\|<executable name>` | That app's name |
 | Any other executable | `path:<executable path>` | The process name |
 | Lookup failed | `name:<nettop name>` | The nettop name |
 
 - Use the **outermost** `.app` in the path, so that Brave's helpers belong to Brave Browser.
+- A folder ending in `.app` counts as an app if it has a readable `Info.plist`, or if the next folder in the path is `Contents` or `Wrapper`. The second rule covers apps deleted while running.
+- iPhone and iPad apps have no `Contents` folder. Read their `Info.plist` through the `WrappedBundle` link, and keep the outer `.app` as the app path.
+- Safari, Mail and other apps download through `com.apple.WebKit.*` system processes. For these only, use the app of the process returned by `responsibility_get_pid_responsible_for_pid`. This function is private, so load it with `dlsym`. If it fails or the owner is not in an app, treat the process as any other executable.
+- Do not use that function for other processes. It would count a tool started in a terminal as the terminal.
 - Never put the full path in an app key. Brave's helper path contains its version number and would create a new entry after every update.
 - For other executables, use the file name as the process name when it starts with the `nettop` name. Otherwise use the `nettop` name, because some tools install their binary under a version number.
 - Known limitation: a command line tool whose path contains its version gets a new history entry after an update.
