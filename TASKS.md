@@ -139,7 +139,7 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 
 ### T03 App identity and icons
 
-- **Status:** Ready for review
+- **Status:** Done
 - **Depends on:** T01
 - **Owns:** `Kit/Sources/TrackerCollector/Identity/`, `Kit/Tests/TrackerCollectorTests/Identity/`, `Kit/Sources/TrackerUI/Support/AppIconProvider.swift`, `Kit/Tests/TrackerUITests/AppIconProviderTests.swift`
 - **Do not touch:** `Nettop/`, contracts
@@ -167,7 +167,7 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 
 ### T04 Storage
 
-- **Status:** Todo
+- **Status:** Ready for review
 - **Depends on:** T01
 - **Owns:** `Kit/Sources/TrackerStorage/Database/`, `Kit/Tests/TrackerStorageTests/Database/`
 - **Do not touch:** `Export/`, contracts, `Package.swift`
