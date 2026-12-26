@@ -105,7 +105,7 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 
 ### T02 Collector
 
-- **Status:** Todo
+- **Status:** Ready for review
 - **Depends on:** T01
 - **Owns:** `Kit/Sources/TrackerCollector/Nettop/`, `Kit/Tests/TrackerCollectorTests/Nettop/`
 - **Do not touch:** `Identity/`, contracts, `Package.swift`
@@ -224,6 +224,7 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 - Midnight, hour change, a time zone change, and both daylight saving changes.
 - A failed save followed by a successful one. Usage arriving during a slow save.
 - Speed with an irregular interval between batches.
+- Speed with two batches that have the same date, and with a date that goes backwards.
 - Continuing after a relaunch with saved usage.
 - The snapshot total always equals the sum of its apps, and each app equals the sum of its processes.
 - A slow consumer receives the newest snapshot, not a backlog.

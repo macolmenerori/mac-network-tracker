@@ -66,12 +66,16 @@ App Store distribution, sandboxing, notarization, blocking traffic, separating i
 
 ## 4. nettop: read this before touching the collector
 
-These results were measured on macOS 27.3.1 on 2026-12-23. Ignoring them produces an app that looks correct but loses data or drains the battery.
+These results were measured on macOS 27.3.1 on 2026-12-23 and 2026-12-24. Ignoring them produces an app that looks correct but loses data or drains the battery.
 
 1. **Never poll snapshots (`-L 1`).** A snapshot loses the bytes of connections that have closed. In a test, a process downloaded 2 MB and then disappeared from snapshots, while a continuous stream kept its cumulative total. Keep one process running.
 2. **Stdin must stay open and must not be `/dev/null`.** With `/dev/null` as stdin, `nettop` used more than 100% CPU. With stdin held open, it used about 0.01 s of CPU in 10 s.
 3. **Stdout must be a pseudo-terminal.** Through a pipe, 12 seconds of output arrived all at once when `nettop` exited. Through a pseudo-terminal, every sample arrived immediately.
 4. No root access, entitlement or permission prompt was needed.
+5. **The pseudo-terminal must be `nettop`'s controlling terminal.** Then `nettop` gets `SIGHUP` and exits when the app dies, even after `kill -9`. Otherwise it keeps running and uses a full CPU core.
+   - Works: `posix_spawn` starts `/bin/sh` with `POSIX_SPAWN_SETSID`. The shell opens the slave by path and replaces itself with `nettop` through `exec`, so the PID stays the same and no wrapper remains.
+   - Does not work: `POSIX_SPAWN_SETSID` with the slave opened by a `posix_spawn` file action.
+   - Reset signals to their defaults when spawning. An ignored `SIGHUP` would be inherited.
 
 Command:
 
@@ -79,7 +83,7 @@ Command:
 /usr/bin/nettop -P -L 0 -s 1 -n -x -t external -J time,bytes_in,bytes_out
 ```
 
-`-L 0` should mean "unlimited". It was not run during the tests, which used fixed sample counts.
+`-L 0` means "unlimited". It ran for 16 minutes (960 samples) without stopping.
 
 Output, one block per second:
 
@@ -91,15 +95,15 @@ time,,bytes_in,bytes_out,
 ```
 
 - A header row starts each sample.
-- Lines from the pseudo-terminal end in `\r\n`.
+- Lines end in `\n` when the pseudo-terminal is in raw mode, and in `\r\n` otherwise. Accept both.
 - Names are truncated and can contain spaces and dots. Parse fields from the right, then split name and PID at the **last** dot.
 - Counters are cumulative per process.
 - The time column has no date. Use the arrival time instead.
+- A live process stays in the stream after its connections close: one stayed for the full 16 minutes of a test. In that test, the six processes that left had all exited, and none returned. The counting rules below are also safe if one does.
 
 Not verified yet:
 
-- Whether `nettop` exits when the app crashes. An orphan could spin at high CPU once its stdin closes. T02 must prove it does not happen.
-- Whether an idle process can disappear from the stream and return later with its old counters. The counting rules below are safe in both cases.
+- Whether collection continues without a restart after a real sleep and wake. Only the timer logic has been tested.
 - The output format on macOS 26.
 
 ## 5. Architecture
@@ -141,7 +145,7 @@ The engine turns cumulative counters into usage. Download and upload are handled
 4. If a process disappears from the stream, keep its last counters until the session ends. If it returns, rule 3 applies.
 5. A new session clears all remembered counters.
 6. Usage belongs to the local hour and day of the batch's `date`.
-7. Speed is the counted bytes divided by the real time since the previous batch. It is zero for a baseline.
+7. Speed is the counted bytes divided by the real time since the previous batch. It is zero for a baseline. Batches can have equal or almost equal dates. If less than 0.5 s has passed since the last speed calculation, keep the last speeds and carry the counted bytes into the next calculation. If the date went backwards, start the next calculation from this batch.
 
 ### Saving
 
