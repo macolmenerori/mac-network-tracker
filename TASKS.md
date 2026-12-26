@@ -167,7 +167,7 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 
 ### T04 Storage
 
-- **Status:** Ready for review
+- **Status:** Done
 - **Depends on:** T01
 - **Owns:** `Kit/Sources/TrackerStorage/Database/`, `Kit/Tests/TrackerStorageTests/Database/`
 - **Do not touch:** `Export/`, contracts, `Package.swift`
@@ -197,7 +197,7 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 
 ### T05 Tracking engine
 
-- **Status:** Todo
+- **Status:** Ready for review
 - **Depends on:** T01
 - **Owns:** `Kit/Sources/TrackerCore/Engine/`, `Kit/Tests/TrackerCoreTests/Engine/`
 - **Do not touch:** `Formatting/`, contracts

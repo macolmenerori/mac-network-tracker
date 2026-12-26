@@ -146,6 +146,7 @@ The engine turns cumulative counters into usage. Download and upload are handled
 5. A new session clears all remembered counters.
 6. Usage belongs to the local hour and day of the batch's `date`.
 7. Speed is the counted bytes divided by the real time since the previous batch. It is zero for a baseline. Batches can have equal or almost equal dates. If less than 0.5 s has passed since the last speed calculation, keep the last speeds and carry the counted bytes into the next calculation. If the date went backwards, start the next calculation from this batch.
+8. Processes with no usage today are left out of `AppUsage.processes`, just as apps with no usage are left out of the list.
 
 ### Saving
 
@@ -153,6 +154,8 @@ The engine turns cumulative counters into usage. Download and upload are handled
 - If a save fails, keep the pending usage and try again at the next save. Never add the same usage twice.
 - At launch, load today's saved usage so that the totals continue.
 - At midnight, save the old day, then start an empty list.
+- If the time zone changes, save, then reload today's usage for the new local day.
+- Routine saves run in the background, one at a time. Counting continues during a slow save.
 
 ### Process identity
 
