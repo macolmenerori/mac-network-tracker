@@ -255,7 +255,7 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 
 ### T07 App shell
 
-- **Status:** Ready for review
+- **Status:** Done
 - **Depends on:** T01
 - **Owns:** `App/*.swift`, `Kit/Sources/TrackerUI/Navigation/`, `Kit/Tests/TrackerUITests/Navigation/`
 - **Do not touch:** `App/Composition/`, `App/Assets.xcassets`, the project file, contracts
@@ -287,7 +287,7 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 
 ### T08 CI and packaging
 
-- **Status:** Todo
+- **Status:** Ready for review
 - **Depends on:** T01
 - **Owns:** `.github/workflows/ci.yml`, `scripts/package.sh`
 - **Do not touch:** the project file, source code
