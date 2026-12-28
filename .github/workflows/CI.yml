@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+# A new push makes the previous run for the same branch or PR outdated.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    # Branch protection refers to this name. Renaming it breaks a required check.
+    name: Checks
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      # Pinned because warnings are errors, so a new compiler can break the build.
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Show tool versions
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+
+      # The next steps also run after a failure, so one run shows every problem.
+      - name: Check formatting
+        if: ${{ !cancelled() }}
+        run: |
+          xcrun swift format lint --strict --recursive App Packages/NetworkTrackerKit/Sources \
+            Packages/NetworkTrackerKit/Tests Packages/NetworkTrackerKit/Package.swift
+
+      - name: Run unit tests
+        if: ${{ !cancelled() }}
+        run: swift test --package-path Packages/NetworkTrackerKit
+
+      - name: Build the app
+        if: ${{ !cancelled() }}
+        run: |
+          xcodebuild -project NetworkTracker.xcodeproj -scheme NetworkTracker \
+            -configuration Debug -destination 'platform=macOS' \
+            -derivedDataPath build/DerivedData build
