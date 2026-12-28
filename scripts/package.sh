@@ -29,16 +29,23 @@ rm -rf "$work"
 mkdir -p "$work"
 
 echo "Building"
+# Without DEPLOYMENT_POSTPROCESSING, the binary is not stripped and contains the full paths of the
+# local source files.
 xcodebuild -project NetworkTracker.xcodeproj -scheme NetworkTracker \
   -configuration Release -destination 'generic/platform=macOS' \
   -derivedDataPath "$work/DerivedData" \
-  -onlyUsePackageVersionsFromResolvedFile -quiet build
+  -onlyUsePackageVersionsFromResolvedFile -quiet \
+  DEPLOYMENT_POSTPROCESSING=YES build
 
 echo "Checking the app"
 # One call per architecture, because lipo rejects several at once when the file comes first.
 for arch in arm64 x86_64; do
   lipo "$binary" -verify_arch "$arch" || fail "the app was not built for $arch"
 done
+
+if LC_ALL=C grep -rqF -e "$HOME" -e "$PWD" "$app"; then
+  fail "the app contains local paths"
+fi
 
 codesign --verify --deep --strict "$app"
 signature=$(codesign --display --verbose=2 "$app" 2>&1)
