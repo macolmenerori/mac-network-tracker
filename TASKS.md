@@ -287,7 +287,7 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 
 ### T08 CI and packaging
 
-- **Status:** Ready for review
+- **Status:** Done
 - **Depends on:** T01
 - **Owns:** `.github/workflows/ci.yml`, `scripts/package.sh`
 - **Do not touch:** the project file, source code
@@ -313,7 +313,7 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 
 ### T09 Main page
 
-- **Status:** Todo
+- **Status:** Ready for review
 - **Depends on:** T03, T06, T07
 - **Owns:** `Kit/Sources/TrackerUI/MainPage/`, `Kit/Tests/TrackerUITests/MainPage/`
 - **Do not touch:** `Navigation/`, `SettingsPage/`, `Settings/`, contracts
