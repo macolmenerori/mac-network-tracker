@@ -6,12 +6,15 @@ struct NetworkTrackerApp: App {
 
   var body: some Scene {
     // An `App` needs a scene, and this one opens no window at launch. The real window belongs
-    // to AppKit, and the standard Settings command is removed because it would open this one.
+    // to AppKit, so the standard Settings command, which would open this one, is replaced.
     Settings {
       EmptyView()
     }
     .commands {
-      CommandGroup(replacing: .appSettings) {}
+      CommandGroup(replacing: .appSettings) {
+        Button("Settings…") { appDelegate.open(.openSettings) }
+          .keyboardShortcut(",")
+      }
     }
   }
 }

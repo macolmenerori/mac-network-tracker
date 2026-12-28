@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Shows the current page. T07 adds the theme and the rest of the navigation.
+/// Shows the current page and applies the theme to the window.
 public struct RootView: View {
   private let dependencies: AppDependencies
 
@@ -9,6 +9,11 @@ public struct RootView: View {
   }
 
   public var body: some View {
+    page
+      .background(WindowAppearance(theme: dependencies.settings.theme))
+  }
+
+  @ViewBuilder private var page: some View {
     switch dependencies.navigation.page {
     case .main:
       MainPageView(dependencies: dependencies)
