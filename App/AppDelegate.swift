@@ -17,14 +17,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     let policy = LaunchPolicy(
-      current: singleInstance.current, others: singleInstance.others(),
-      isLoginLaunch: Self.isLoginLaunch)
+      isOnlyInstance: singleInstance.acquire(), isLoginLaunch: Self.isLoginLaunch)
     switch policy {
     case .run(let opensWindow):
       run(opensWindow: opensWindow)
-    case .handOver(let primary, let opensWindow):
-      logger.notice("Already running with PID \(primary.pid). Exiting.")
-      if opensWindow { singleInstance.requestWindow(from: primary) }
+    case .handOver(let opensWindow):
+      logger.notice("Another copy is already running. Exiting.")
+      if opensWindow { singleInstance.requestWindow() }
       NSApp.terminate(nil)
     }
   }
