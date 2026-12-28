@@ -12,7 +12,7 @@ enum AppComposition {
     return AppDependencies(
       tracker: tracker,
       exporter: FakeExporter(),
-      loginItem: FakeLoginItem(),
+      loginItem: SystemLoginItem(),
       settings: AppSettings(),
       navigation: AppNavigation())
   }
