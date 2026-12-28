@@ -197,7 +197,7 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 
 ### T05 Tracking engine
 
-- **Status:** Ready for review
+- **Status:** Done
 - **Depends on:** T01
 - **Owns:** `Kit/Sources/TrackerCore/Engine/`, `Kit/Tests/TrackerCoreTests/Engine/`
 - **Do not touch:** `Formatting/`, contracts
@@ -233,7 +233,7 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 
 ### T06 Units and saved settings
 
-- **Status:** Todo
+- **Status:** Ready for review
 - **Depends on:** T01
 - **Owns:** `Kit/Sources/TrackerCore/Formatting/`, `Kit/Tests/TrackerCoreTests/Formatting/`, `Kit/Sources/TrackerUI/Settings/AppSettings.swift`, `Kit/Tests/TrackerUITests/AppSettingsTests.swift`
 - **Do not touch:** `Engine/`, contracts, `SettingsPage/`
@@ -243,7 +243,7 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 
 **Steps**
 
-1. Amounts are decimal. Automatic uses the largest unit that gives a value of at least 1, after rounding, so 999,999,999 bytes shows as `1.00 GB` and not `1000 MB`.
+1. Amounts are decimal. Automatic uses the smallest unit whose rounded value is below 1000, so 999,999,999 bytes shows as `1.00 GB` and 950,000 bytes as `950 KB`. TB has no upper limit.
 2. Decimals: none for B and KB, one for MB, two for GB, three for TB. If a fixed unit would round a non-zero value to zero, show it as less than the smallest value, for example `<0.01 GB`.
 3. Speeds: one decimal, in `MB/s` or `Mbps`. 1,000,000 bytes per second is `1.0 MB/s` or `8.0 Mbps`. Apply the same "less than" rule.
 4. Use the given locale for decimal separators.
