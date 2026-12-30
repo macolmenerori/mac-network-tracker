@@ -337,7 +337,7 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 
 ### T10 Settings page
 
-- **Status:** Ready for review
+- **Status:** Done
 - **Depends on:** T06, T07
 - **Owns:** `Kit/Sources/TrackerUI/SettingsPage/`, `Kit/Tests/TrackerUITests/SettingsPage/`
 - **Do not touch:** `Navigation/`, `MainPage/`, `Settings/`, contracts
@@ -360,7 +360,7 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 
 ### T11 Export
 
-- **Status:** Todo
+- **Status:** Ready for review
 - **Depends on:** T04
 - **Owns:** `Kit/Sources/TrackerStorage/Export/`, `Kit/Tests/TrackerStorageTests/Export/`
 - **Do not touch:** `Database/`, contracts
