@@ -108,6 +108,17 @@ struct ExportSessionTests {
         == "network-usage-2026-12-23.json")
   }
 
+  @Test(arguments: [
+    ("usage.csv", ExportFormat.csv, ExportFormat.csv),
+    ("usage.json", .csv, .json),
+    ("usage.JSON", .csv, .json),
+    ("usage.txt", .json, .json),
+  ])
+  func theFileNameDecidesTheFormat(name: String, selected: ExportFormat, expected: ExportFormat) {
+    let url = URL(filePath: "/nowhere/\(name)")
+    #expect(ExportPanel.format(for: url, selected: selected.contentType) == expected)
+  }
+
   private func start() -> Task<Void, Never>? {
     session.start(tracker: tracker, exporter: exporter) { [destination] in destination }
   }

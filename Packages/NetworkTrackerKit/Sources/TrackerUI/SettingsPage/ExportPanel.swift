@@ -27,8 +27,14 @@ enum ExportPanel {
     withExtendedLifetime(typeNames) {}
 
     guard response == .OK, let url = panel.url else { return nil }
-    let format = ExportFormat.allCases.first { $0.contentType == panel.currentContentType }
-    return ExportSession.Destination(format: format ?? .csv, url: url)
+    return ExportSession.Destination(
+      format: format(for: url, selected: panel.currentContentType), url: url)
+  }
+
+  /// The file name wins, because the user can type another extension than the selected one.
+  static func format(for url: URL, selected: UTType?) -> ExportFormat {
+    ExportFormat(rawValue: url.pathExtension.lowercased())
+      ?? ExportFormat.allCases.first { $0.contentType == selected } ?? .csv
   }
 
   /// For example `network-usage-2026-12-23.csv`, with the local date.
