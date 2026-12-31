@@ -360,7 +360,7 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 
 ### T11 Export
 
-- **Status:** Ready for review
+- **Status:** Done
 - **Depends on:** T04
 - **Owns:** `Kit/Sources/TrackerStorage/Export/`, `Kit/Tests/TrackerStorageTests/Export/`
 - **Do not touch:** `Database/`, contracts
@@ -386,7 +386,7 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 
 ### T12 Integration
 
-- **Status:** Todo
+- **Status:** Ready for review
 - **Depends on:** T02 to T11
 - **Owns:** `App/`, except `App/Assets.xcassets`; `NetworkTracker.xcodeproj`. May make small fixes in `Kit/` where the modules do not fit together, listing each one in the report.
 

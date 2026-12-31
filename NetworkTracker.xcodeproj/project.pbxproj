@@ -10,7 +10,6 @@
 		4E54524B0000000000000200 /* TrackerCollector in Frameworks */ = {isa = PBXBuildFile; productRef = 4E54524B0000000000000100 /* TrackerCollector */; };
 		4E54524B0000000000000201 /* TrackerCore in Frameworks */ = {isa = PBXBuildFile; productRef = 4E54524B0000000000000101 /* TrackerCore */; };
 		4E54524B0000000000000202 /* TrackerStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 4E54524B0000000000000102 /* TrackerStorage */; };
-		4E54524B0000000000000203 /* TrackerTestSupport in Frameworks */ = {isa = PBXBuildFile; productRef = 4E54524B0000000000000103 /* TrackerTestSupport */; };
 		4E54524B0000000000000204 /* TrackerUI in Frameworks */ = {isa = PBXBuildFile; productRef = 4E54524B0000000000000104 /* TrackerUI */; };
 /* End PBXBuildFile section */
 
@@ -35,7 +34,6 @@
 				4E54524B0000000000000200 /* TrackerCollector in Frameworks */,
 				4E54524B0000000000000201 /* TrackerCore in Frameworks */,
 				4E54524B0000000000000202 /* TrackerStorage in Frameworks */,
-				4E54524B0000000000000203 /* TrackerTestSupport in Frameworks */,
 				4E54524B0000000000000204 /* TrackerUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -83,7 +81,6 @@
 				4E54524B0000000000000100 /* TrackerCollector */,
 				4E54524B0000000000000101 /* TrackerCore */,
 				4E54524B0000000000000102 /* TrackerStorage */,
-				4E54524B0000000000000103 /* TrackerTestSupport */,
 				4E54524B0000000000000104 /* TrackerUI */,
 			);
 			productName = NetworkTracker;
@@ -278,10 +275,6 @@
 		4E54524B0000000000000102 /* TrackerStorage */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = TrackerStorage;
-		};
-		4E54524B0000000000000103 /* TrackerTestSupport */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = TrackerTestSupport;
 		};
 		4E54524B0000000000000104 /* TrackerUI */ = {
 			isa = XCSwiftPackageProductDependency;
