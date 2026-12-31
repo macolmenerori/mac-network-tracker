@@ -15,7 +15,6 @@ let package = Package(
     .library(name: "TrackerCollector", targets: ["TrackerCollector"]),
     .library(name: "TrackerStorage", targets: ["TrackerStorage"]),
     .library(name: "TrackerUI", targets: ["TrackerUI"]),
-    .library(name: "TrackerTestSupport", targets: ["TrackerTestSupport"]),
   ],
   dependencies: [
     .package(url: "https://github.com/groue/GRDB.swift.git", from: "7.12.1")
