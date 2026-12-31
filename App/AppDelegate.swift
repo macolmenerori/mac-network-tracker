@@ -16,6 +16,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   /// Nil until this copy is known to be the only one and the database is open.
   private var dependencies: AppDependencies?
   private var mainWindow: MainWindowController?
+  /// The newest request that arrived before the window could be created.
+  private var pendingRequest: OpenRequest?
   private var statusItem: StatusItemController?
   /// Kept until the app exits.
   private var trackingActivity: (any NSObjectProtocol)?
@@ -28,12 +30,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       isOnlyInstance: singleInstance.acquire(), isLoginLaunch: Self.isLoginLaunch)
     switch policy {
     case .run(let opensWindow):
+      // Opening the database can take a while, and the user can ask for the window meanwhile.
+      singleInstance.onWindowRequest { [weak self] in self?.open(.secondInstance) }
+      if opensWindow { open(.launch) }
       Task {
         guard let dependencies = await openDependencies() else {
           NSApp.terminate(nil)
           return
         }
-        run(dependencies, opensWindow: opensWindow)
+        run(dependencies)
       }
     case .handOver(let opensWindow):
       logger.notice("Another copy is already running. Exiting.")
@@ -56,15 +61,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
   }
 
-  private func run(_ dependencies: AppDependencies, opensWindow: Bool) {
+  private func run(_ dependencies: AppDependencies) {
     self.dependencies = dependencies
     mainWindow = MainWindowController(dependencies: dependencies)
     statusItem = StatusItemController { [weak self] in self?.open($0) }
-    singleInstance.onWindowRequest { [weak self] in self?.open(.secondInstance) }
 
     startTracking(with: dependencies.tracker)
 
-    if opensWindow { open(.launch) }
+    if let pendingRequest { open(pendingRequest) }
+    pendingRequest = nil
 
     do {
       try LoginItemSetup().runIfNeeded(dependencies.loginItem, appURL: Bundle.main.bundleURL)
@@ -95,7 +100,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
   /// Every way to open the window ends here.
   func open(_ request: OpenRequest) {
-    mainWindow?.show(request.page)
+    guard let mainWindow else {
+      pendingRequest = request
+      return
+    }
+    mainWindow.show(request.page)
   }
 
   func applicationShouldHandleReopen(
