@@ -577,6 +577,10 @@ open build/DerivedData/Build/Products/Debug/NetworkTracker.app
 # Check formatting; replace "lint --strict" with "format --in-place" to fix
 xcrun swift format lint --strict --recursive App Packages/NetworkTrackerKit/Sources \
   Packages/NetworkTrackerKit/Tests Packages/NetworkTrackerKit/Package.swift
+
+# Run the three checks above, then raise the version (patch, minor or major) and the build number
+# in the Xcode project. Only when the owner asks. It does not write to git.
+scripts/release.sh patch
 ```
 
 The product file is `NetworkTracker.app`. Its display name is "Network Tracker".
