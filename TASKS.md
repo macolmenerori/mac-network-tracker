@@ -411,7 +411,7 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 
 ### T13 README and app icon
 
-- **Status:** Ready for review
+- **Status:** Done
 - **Depends on:** T08
 - **Owns:** `README.md`, `App/Assets.xcassets/`, `docs/images/`
 
