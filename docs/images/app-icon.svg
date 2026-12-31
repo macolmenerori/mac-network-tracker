@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="background" gradientUnits="userSpaceOnUse" x1="100" y1="100" x2="924" y2="924">
+      <stop offset="0" stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#0FB5A6"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" ry="186" fill="url(#background)"/>
+  <!-- The stroke rounds the corners. The shafts are aligned to 64 units, so they stay sharp at 16 pixels. -->
+  <g fill="#FFFFFF" stroke="#FFFFFF" stroke-width="36" stroke-linejoin="round">
+    <path d="M338 324 H430 V530 H484 L384 724 L284 530 H338 Z"/>
+    <path d="M594 700 H686 V494 H740 L640 300 L540 494 H594 Z"/>
+  </g>
+</svg>

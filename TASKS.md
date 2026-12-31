@@ -386,7 +386,7 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 
 ### T12 Integration
 
-- **Status:** Ready for review
+- **Status:** Done
 - **Depends on:** T02 to T11
 - **Owns:** `App/`, except `App/Assets.xcassets`; `NetworkTracker.xcodeproj`. May make small fixes in `Kit/` where the modules do not fit together, listing each one in the report.
 
@@ -411,7 +411,7 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 
 ### T13 README and app icon
 
-- **Status:** Todo
+- **Status:** Ready for review
 - **Depends on:** T08
 - **Owns:** `README.md`, `App/Assets.xcassets/`, `docs/images/`
 
@@ -419,7 +419,7 @@ On 2026-12-23 Xcode 27.3, Swift 6.4.4, the macOS 27.3 SDK and `swift format` wer
 
 **Steps**
 
-1. README: what the app does, a screenshot, requirements, installation from a release, building from source, where data is stored, how to export and how to uninstall, and the licence.
+1. README: in this order: 1: what the app does; 2: a screenshot; 3: requirements; 4: installation from a release, building from source; 5: where data is stored, how to export and how to uninstall, and the license.
 2. Explain that the app is not notarized, and how to allow it in System Settings the first time. Check the current macOS wording. Do not tell people to turn off Gatekeeper.
 3. State the limitations: usage is counted only while the app runs, local network traffic is included, totals can differ from the internet provider's, very short-lived processes may show a shortened name, and only macOS 27 has been tested.
 4. State that the app sends no data anywhere.
